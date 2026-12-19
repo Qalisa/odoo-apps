@@ -12,9 +12,14 @@ Constaté en parcourant l'écran, avant sa mise en service :
 Constaté en exploitation : un rachat portant le compte bancaire du vendeur ne
 s'annulait pas. La facture qui l'annule recopiait ce compte, et Odoo, le
 prenant pour celui du comptoir, refusait de la comptabiliser.
+
+Constaté en exploitation : la contre-pièce d'un rachat annulé a été remise au
+brouillon puis annulée. Le rachat est redevenu actif en comptabilité, sa TMP
+comprise, alors que le registre le disait annulé.
 """
 
 from odoo import fields
+from odoo.exceptions import UserError
 from odoo.tests import Form, TransactionCase, tagged
 
 
@@ -90,6 +95,13 @@ class TestAnnulerUnePiece(TransactionCase):
         self._annuler(rachat)
 
         self.assertEqual(rachat.reversal_move_ids.state, 'posted')
+
+    def test_la_contre_piece_ne_se_rouvre_pas(self):
+        rachat = self._rachat()
+        self._annuler(rachat)
+
+        with self.assertRaises(UserError):
+            rachat.reversal_move_ids.button_draft()
 
     def test_une_vente_annulee_ne_se_corrige_plus(self):
         reprise = self.env['livre.police.reprise'].create({
