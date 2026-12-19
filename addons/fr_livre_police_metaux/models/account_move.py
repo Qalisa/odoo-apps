@@ -499,4 +499,21 @@ class AccountMove(models.Model):
                 "et utilisez « Rectifier ».",
                 pieces=", ".join(inscrites.move_id.mapped('display_name')),
                 numeros=", ".join(inscrites.mapped('numero_ordre'))))
+        # La contre-pièce d'une annulation n'a pas d'inscription à elle : sans
+        # cette garde, elle se rouvrait et s'annulait. La pièce d'origine
+        # revivait en comptabilité alors que le registre la disait annulée —
+        # un rachat avec TMP est ainsi resté compté un mois et demi.
+        for contre in self.filtered('reversed_entry_id'):
+            inscriptions = contre.reversed_entry_id.sudo()._police_inscriptions()
+            if inscriptions and not any(
+                    i._rectification_finale().quantite for i in inscriptions):
+                raise UserError(_(
+                    "« %(contre)s » annule « %(piece)s », et le registre a "
+                    "consigné cette annulation (inscriptions %(numeros)s "
+                    "rectifiées à zéro). La rouvrir ferait revivre la pièce "
+                    "en comptabilité sans qu'elle revive au registre.\n\n"
+                    "Si l'opération a bien eu lieu, saisissez-la à nouveau.",
+                    contre=contre.display_name,
+                    piece=contre.reversed_entry_id.display_name,
+                    numeros=", ".join(inscriptions.mapped('numero_ordre'))))
         return super().button_draft()
