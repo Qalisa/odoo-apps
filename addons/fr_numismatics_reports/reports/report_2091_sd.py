@@ -36,14 +36,19 @@ Merci de configurer les groupes de taxes à faire apparaître dans `Menu > Param
         split_by_company = wizard.split_by_company
         paginate = wizard.paginate
 
-        query = f"""SELECT 
+        # La contre-pièce d'une annulation porte la même taxe que la pièce
+        # qu'elle annule : elle doit la retirer, pas l'ajouter. Elle compte au
+        # mois de sa propre date, qui peut ne pas être celui du rachat.
+        query = f"""SELECT
                 am.id move_id,
                 aml.move_name, 
                 aml.invoice_date, 
                 aml.company_id,
                 aml.quantity, 
                 aml.name, 
-                aml.price_total, 
+                CASE WHEN am.reversed_entry_id IS NOT NULL
+                     THEN -aml.price_total ELSE aml.price_total
+                END price_total,
                 aml.currency_id,
                 curr.symbol currency,
                 acctx.tax_group_id, 

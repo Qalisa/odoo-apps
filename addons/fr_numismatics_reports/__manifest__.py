@@ -6,7 +6,7 @@
     'author': "Qalisa",
     'website': "https://odoo-docs.qalisa.fr/",
     'license': "AGPL-3",
-    'version': "1.2.0",
+    'version': "1.2.1",
     'depends': ['account'],
     'data': [
         'security/ir.model.access.csv',
