@@ -61,6 +61,11 @@
                         provenance.
                     </div>
                 </group>
+                <group string="Choix du lot à la livraison"
+                       name="police_lot_a_choisir"
+                       invisible="tracking == 'none'">
+                    <field name="police_lot_a_choisir"/>
+                </group>
             </xpath>
         </field>
     </record>

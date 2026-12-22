@@ -14,6 +14,13 @@
         <field name="model">stock.picking</field>
         <field name="inherit_id" ref="stock.view_picking_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_assign']" position="after">
+                <button name="action_police_proposer_lots" type="object"
+                        string="Proposer les lots"
+                        invisible="not police_lots_a_choisir"
+                        groups="base.group_user"
+                        confirm="Odoo va prendre les lots les plus anciens, sans regarder ce qu'ils contiennent. À réserver à un envoi à la fonte : pour une vente au comptoir, choisissez les lots vous-même."/>
+            </xpath>
             <xpath expr="//field[@name='move_ids_without_package']/list/field[@name='product_id']"
                    position="after">
                 <field name="police_numero_ordre" string="N° d'ordre"

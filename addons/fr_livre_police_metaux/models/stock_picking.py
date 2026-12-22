@@ -32,6 +32,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.mail import plaintext2html
 
+from .stock_quant import CONTEXTE_PROPOSER_LOTS
+
 
 class StockMove(models.Model):
     _inherit = 'stock.move'
@@ -231,6 +233,31 @@ class StockPicking(models.Model):
         help="Le document qui justifie ce déplacement d'un établissement à "
              "l'autre et porte son motif. C'est lui qui a créé ce bon.",
     )
+
+    police_lots_a_choisir = fields.Boolean(
+        compute='_compute_show_check_availability')
+
+    @api.depends('move_ids.product_id.police_lot_a_choisir',
+                 'move_ids.state', 'move_ids.picked')
+    def _compute_show_check_availability(self):
+        """« Vérifier la disponibilité » ne ferait rien sur ces articles.
+
+        Le bouton cède la place à « Proposer les lots », et ne reste que si
+        le bon porte aussi un article qu'Odoo réserve encore seul.
+        """
+        super()._compute_show_check_availability()
+        for bon in self:
+            manquants = bon.move_ids.filtered(
+                lambda m: not m.picked and m.location_id.usage == 'internal'
+                and m.state in ('waiting', 'confirmed', 'partially_available'))
+            a_choisir = manquants.filtered('product_id.police_lot_a_choisir')
+            bon.police_lots_a_choisir = bool(a_choisir)
+            if a_choisir and a_choisir == manquants:
+                bon.show_check_availability = False
+
+    def action_police_proposer_lots(self):
+        return self.with_context(
+            **{CONTEXTE_PROPOSER_LOTS: True}).action_assign()
 
     #: Les chemins par lesquels un metal reglemente peut legitimement bouger.
     #: Tout le reste est refuse — voir `_police_check_mouvement_justifie`.

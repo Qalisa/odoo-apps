@@ -24,6 +24,10 @@ from odoo.exceptions import UserError
 #: viennent d'inscrire. Elle ne s'écrit nulle part ailleurs.
 CONTEXTE_AJUSTEMENT = 'police_ajustement'
 
+#: Posée par le seul bouton « Proposer les lots » : le comptoir demande alors
+#: à Odoo de choisir, ce qu'il ne fait plus de lui-même sur ces articles.
+CONTEXTE_PROPOSER_LOTS = 'police_proposer_lots'
+
 DROIT_CORRECTION = 'fr_livre_police_metaux.group_livre_police_correction'
 
 
@@ -58,6 +62,25 @@ class StockQuant(models.Model):
             "SELECT id FROM stock_quant "
             "WHERE quantity - reserved_quantity " + operator + " %s", (value,))
         return [('id', 'in', [ligne[0] for ligne in self.env.cr.fetchall()])]
+
+    def _get_reserve_quantity(self, product_id, location_id, quantity, *args,
+                              lot_id=None, **kwargs):
+        """Ne choisit pas un lot à la place du comptoir.
+
+        Odoo prend le lot le plus ancien. Sur un article qui réunit des objets
+        différents, c'est désigner au hasard : des écus vendus sont sortis du
+        registre sous le numéro d'une gourmette.
+
+        La confirmation, « Vérifier la disponibilité », la tâche planifiée et
+        la quantité saisie sur la ligne passent toutes par ici. Un lot déjà
+        nommé — transfert, retour — se réserve comme avant.
+        """
+        if (product_id.police_lot_a_choisir and not lot_id
+                and location_id.usage == 'internal'
+                and not self.env.context.get(CONTEXTE_PROPOSER_LOTS)):
+            return []
+        return super()._get_reserve_quantity(
+            product_id, location_id, quantity, *args, lot_id=lot_id, **kwargs)
 
     def _apply_inventory(self):
         self._police_check_ajustement()

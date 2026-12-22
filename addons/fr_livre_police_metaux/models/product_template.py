@@ -50,6 +50,17 @@ class ProductTemplate(models.Model):
              "désignation ne la fournit.",
     )
 
+    police_lot_a_choisir = fields.Boolean(
+        string="Choix du lot obligatoire à la livraison",
+        help="Coché, Odoo ne réserve plus aucun lot de cet article de "
+             "lui-même : la livraison arrive vide, et ne se valide qu'une "
+             "fois les lots désignés à la main.\n\n"
+             "À cocher là où l'article réunit des objets différents : argent "
+             "au gramme, pièces diverses. Le bouton « Proposer les lots » de "
+             "la livraison remplit les lots sur demande, pour un envoi à la "
+             "fonte.",
+    )
+
     @api.onchange('metal_regulated', 'type')
     def _onchange_suivi_par_lot(self):
         if self.metal_regulated and self.type == 'consu':

@@ -2,7 +2,7 @@
 
 {
     'name': "Livre de police - metaux precieux",
-    'version': '18.0.2.5.5',
+    'version': '18.0.2.6.0',
     'summary': """
 Description obligatoire des objets rachetes, article par article.
 """,
@@ -432,6 +432,16 @@ Le droit **« Livre de police - correction du stock »** rouvre ces chemins,
 pour ce qu'aucun document ne decrit. Il ne dispense pas d'inscrire : il
 dispense de justifier le mouvement par un document, ce qui n'est pas la meme
 chose. A reserver.
+
+Choisir le lot qui sort
+-----------------------
+
+Un article qui réunit des objets différents — l'argent au gramme mêle pièces,
+bijoux et couverts — ne dit pas lequel est vendu. La case « Choix du lot
+obligatoire à la livraison », sur sa fiche, retire à Odoo la réservation
+automatique : la livraison arrive vide, et le comptoir y désigne ses lots. Le
+bouton « Proposer les lots » rend l'automatisme, sur demande, pour un envoi à
+la fonte.
 
 Requalifier des parts de lots
 -----------------------------
